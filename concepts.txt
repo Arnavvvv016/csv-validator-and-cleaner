@@ -1,0 +1,164 @@
+Phase 6 ----- Debugging and Reliability Engineering Phase :-
+
+
+Debugging -  systematic process of identifying , reproducing , investigating, correcting defects in the software . 
+
+# " its very different from seeing an error and changing the code until the error disappears " 
+
+
+Debugging process : 
+
+1. Observe a problem
+   
+   Identify unexpected behavior, an exception, incorrect output, or a violated requirement.
+
+2. Reproduce the problem
+   
+   Find a reliable set of conditions that causes it to happen.
+
+3. Investigate the cause
+   
+   Trace execution, inspect relevant values, understand the failing operation, and isolate the root cause.
+
+4. Implement a correctionw
+   
+   Change the smallest appropriate part of the implementation.
+
+5. Verify the correction
+   
+   Rerun the relevant tests and the full suite. Add a regression test if necessary.
+
+
+this matters because the symptom and its underlying cause are not at all the same thing 
+example - a program produces an empty output file .
+
+Symptom - empty output file 
+
+underlying causes:  empty input file / filtering logic rejected every record / csv reader inerpreted the input unexpectedly etc 
+
+Hence , changing the output writing code without investigating could introduce another defect . 
+
+Testing and Debugging :
+
+" Testing detects a problem , Debugging helps explain and fix it " 
+" A regression test ensures that the same defect doesn't silently return "
+
+
+Testing :-  checks the behaviour against expectations , detects failures 
+        -   for that , it uses assertions and test cases 
+        -   can be automated 
+
+Debugging :- - investigates why behaviour is incorrect
+             - Diagnoses and corrects the defects
+             - uses production , inspection ,  tracing and reasoning 
+             - involves interactive examination 
+
+we've handled several invalid input categories : - missing input file  ----  caught and reported 
+                                                 - invalid headers     ----  rejected before processing 
+                                                 - missing field values ---- record rejected
+                                                 - invalid quantity or price --- record rejected
+                                                 - wrong number of columns ---- record rejected 
+                                                 - empty data section  --- accepted
+
+area not handled till now: " MALFORMED CSV FORMAT " 
+
+What's it ? ---- a csv file that's not syntactically readable .
+
+example -  product_id,name,quantity,price
+          P101,"Mechanical Keyboard,5,12.50  # here the opening quote has no matching closing quote mark which is synactically incorrect 
+
+CSV.reader's behaviour -
+                       - it has a "strict" parameter deciding whether the parsing is strict or not
+                       - By default, its strict=False , meaning the parser "tolerates" some malformed csv forms rather than raising an exception
+                       - when strict=True , parser reaches the end of the input without finding the closing quote , 
+                       - parser raises a "csv.Error" for a malformed CSV input that it finds erroneous rather than processing it 
+
+
+
+implementation example :-
+
+ import csv
+
+sample = '''product_id,name,quantity,price
+P101,"Mechanical Keyboard,5,12.50
+'''
+
+for strict_mode in (False, True):
+    print(f"\nStrict mode: {strict_mode}")
+
+    try:
+        reader = csv.reader(sample.splitlines(), strict=strict_mode)
+
+        for row in reader:
+            print(row)
+
+    except csv.Error as error:
+        print(f"CSV parsing error: {error}")
+
+
+
+How's csv.Error different from validation errors :- 
+
+program has 2 layers : - 
+
+Layer	                   Responsibility	                                  Example failure
+
+CSV parser	             Interpret the file's CSV syntax and produce rows	Unterminated quoted field
+
+
+Application validator   Check whether a successfully parsed row satisfies 
+                         our data rules	                                    Negative quantity, missing name, wrong number of columns
+
+
+Importance : - the validate_records() should ONLY recieve the rows that have successfully BEEN PARSED by CSV parser . 
+    
+Now Malformed CSV input should be considered as a File-Level Failure since considering it as input level failure leads to " NON - REALIBLE classification of valid rows " as :-
+
+as in the following : 
+
+example -   product_id,name,quantity,price
+            P101,Keyboard,5,12.50
+            P102,"Mouse,10,15.00  # here the opening quote has no matching closing quote mark which is synactically incorrect 
+            P103,Monitor,2,250.00 
+
+        The opening quote in record 2 is never closed. Consequently, the parser may interpret the third physical line AS PART of the SAME quoted field.
+
+If we attempted to reject record 2 and continue, we could accidentally:
+- Reject a record that never actually existed as a separate logical record.
+- Lose a valid subsequent record.
+- Misclassify data because the parser cannot reliably establish record boundaries.
+
+Hence considering it a File level Failure and stopping right there is the optimal approach along with displaying the error message 
+
+NOTE - since the csv.Error surfaces only when a csv.reader object is ITERATED , and not when its merely CREATED , the error gets generated inside the process_records() function 
+     - However, declaring the try /except block their is not suitable since :-
+
+                                                         - as the error is raised , the function returns giving out "None" instead of empty accepted and rejected records lists 
+                                                         - More importantly, the error has been swallowed. The caller (main()) has not been given a reliable indication that processing failed.
+
+Instead  , A better principle is:
+- process_records() processes records or lets an unexpected parsing failux1re "PROPAGATE" via "exception propagation" i.e exceptions travel through function calls 
+- main() handles the file-level failure and decides whether output generation should proceed.
+
+ADVICE :-
+           - exception handling should generally happen at the layer that has enough context to make the right recovery decision. 
+           - process_records() knows how to process records; main() knows whether the application should continue to output generation.
+
+
+To visualise and retain In Phase 6: 
+
+Area	                                          What you learned
+
+Testing vs debugging	        Testing detects incorrect behavior; debugging investigates its cause.
+
+Reproducing failures	          Create controlled inputs that expose a particular failure.
+
+CSV parsing	Distinguish         malformed CSV syntax from structurally invalid records.
+
+Exception propagation	         Understand how exceptions travel through function calls.
+
+Exception handling	             Place handlers at the layer capable of making the appropriate recovery decision.
+
+Reliability testing	             Verify that failed processing doesn't overwrite existing output files.
+
+Regression testing	             Preserve tests that detect previously identified defects.

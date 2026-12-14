@@ -1,0 +1,10 @@
+price,product_id,name,quantity
+12.50,P101,Keyboard,10
+0.99,P102,Mouse,+005
+-4.00,P103,Monitor,2
+25.00,P104,USB Hub,-3
+abc,P105,Webcam,4
+15.999,P106,Stand,2
+8.00,P107,Charger,
+7.50,P108,   ,6
+12.5,P109,Cable,0
