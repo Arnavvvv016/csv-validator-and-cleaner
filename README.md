@@ -17,3 +17,8 @@ Run the automated test suite:
 ```bash
 python -m unittest discover -v
 ```
+## Contribution Guidelines
+
+- Follow the existing project structure.
+- Write tests for new functionality.
+- Ensure all tests pass before submitting changes.
