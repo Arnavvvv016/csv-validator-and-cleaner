@@ -121,7 +121,7 @@ class TestIntegrationWorkflow(unittest.TestCase):
                     main()
                     console_output=fake_out.getvalue()
 
-                self.assertIn("No data records found",console_output)
+                self.assertIn("No data records were found\n",console_output)
 
                 with open("cleaned.csv","r",encoding="utf-8") as f:
                     rows= list(csv.reader(f))
@@ -295,7 +295,7 @@ class TestIntegrationWorkflow(unittest.TestCase):
                     f.write("product_id,name,quantity,price\n")
                     f.write("P101,Keyboard,5,12.50\n")
                     f.write("P102,\"Mouse,10,15.00\n")
-                    f.write("P103,Monitor,2,250.00")
+                    f.write("P103,Monitor,2,250.00")    
 
                  with open("cleaned.csv","w",encoding="utf-8",newline="") as f:
                     f.write("OLD CLEANED DATA")
