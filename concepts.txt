@@ -147,7 +147,7 @@ ADVICE :-
 
 To visualise and retain In Phase 6: 
 
-Area	                                          What you learned
+Area	                                          Learning 
 
 Testing vs debugging	        Testing detects incorrect behavior; debugging investigates its cause.
 
