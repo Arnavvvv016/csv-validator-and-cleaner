@@ -121,7 +121,7 @@ class TestIntegrationWorkflow(unittest.TestCase):
                     main()
                     console_output=fake_out.getvalue()
 
-                self.assertIn("No data records were found\n",console_output)
+                self.assertIn("Input file contains no inventory records.\nProgram ended successfully .. output files generated \n",console_output)
 
                 with open("cleaned.csv","r",encoding="utf-8") as f:
                     rows= list(csv.reader(f))
