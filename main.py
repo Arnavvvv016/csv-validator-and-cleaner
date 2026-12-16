@@ -200,6 +200,8 @@ def main():
                          outfile.write(f"- {reason}\n")
                          
                   outfile.write("\n")
+           print("Program ended successfully .. output files generated ")
+
     
     except FileNotFoundError : 
         print("Input file not found")
