@@ -161,7 +161,7 @@ def main():
            accepted_records,rejected_records=process_records(reader,mapping)
 
            if not accepted_records and not rejected_records: # the case where No data records are present , just the Header row present : Not an error according to the bussiness contract 
-             print("No data records were found")
+             print("No Data Records were found in the input file.")
 
 
            with open("cleaned.csv","w",encoding="utf-8",newline="") as outfile:
