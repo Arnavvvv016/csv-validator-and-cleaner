@@ -42,17 +42,23 @@ class TestIntegrationWorkflow(unittest.TestCase):
 
 
         original_dir=os.getcwd()  #saving the current working directory so we can restore it after the test 
-        source_file=os.path.abspath("input2.csv") # get full path before changing the directories 
+      ####  source_file=os.path.abspath("input2.csv") # get full path before changing the directories 
         
         
         with tempfile.TemporaryDirectory() as temp_dir: #create an isolated directory that cleans itself up automatically 
 
             try: 
 
-                shutil.copy(source_file,os.path.join(temp_dir,"input.csv")) #copy input2.csv into temp_dir as "input.csv"
-
-                os.chdir(temp_dir)  # Switch the CURRENT WORKING DIRECTORY of the script to the speicified Temp Directory 
+             ####   shutil.copy(source_file,os.path.join(temp_dir,"input.csv")) #copy input2.csv into temp_dir as "input.csv"
                 
+                os.chdir(temp_dir)  # Switch the CURRENT WORKING DIRECTORY of the script to the speicified Temp Directory 
+                with open("input.csv","w",encoding="utf-8",newline="") as f:
+                    f.write("price,product_id,name,quantity\n")
+                    f.write("12.50,P101,Keyboard,10\n")
+                    f.write("-4.00,P103,Monitor,2_00\n")
+                    f.write("0.99,P102,Mouse,+005\n")
+
+
                 main(["input.csv"])  # Run the full workflow 
                  
                 # Assert : Verify both output files were created 
@@ -497,7 +503,7 @@ class TestIntegrationWorkflow(unittest.TestCase):
 
                 #verifying that output files are not created 
                 self.assertFalse(Path("cleaned.csv").exists())
-                self.assertFalse(Path("validation_report-txt").exists())
+                self.assertFalse(Path("validation_report.txt").exists())
 
             finally:
 

@@ -1,6 +1,5 @@
 import csv 
 import re 
-import sys
 from pathlib import Path
 import argparse
 
@@ -253,7 +252,7 @@ def main(argv=None): # argv=None is the default mode -- connect this to parse_ar
                outfile.write("\n")
 
 
-               if len(rejected_records)==0:
+               if len(rejected_records)==0 and len(accepted_records)==0:
                   outfile.write("No data records found")
          
 
