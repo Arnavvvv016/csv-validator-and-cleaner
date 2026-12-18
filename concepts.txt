@@ -162,3 +162,163 @@ Exception handling	             Place handlers at the layer capable of making th
 Reliability testing	             Verify that failed processing doesn't overwrite existing output files.
 
 Regression testing	             Preserve tests that detect previously identified defects.
+
+
+
+                                                  ---------------------------------------
+
+Using argparse and Pathlib modules for taking input csv files input :-
+
+Need - I've hardcoded the name input.csv while recieving the input csv file , so the user can't access or use my program application until 
+       he renames his input file as "input.csv"
+
+       To change that:
+
+Solution - capture the input file name as command-line input arguments 
+
+To Use - "argparse" module - to recieve the command line arguement and make it visible to python
+         pathlib class from "path" Module - to verify the extension of the input filename taken using argparse to match ".csv" only 
+
+
+
+in argparse usage : 
+
+1.) use argparse.ArgumentParser() - to create a dedicated parser object that reads , validates the command line inputs ,passes the filename
+    as raw "list of strings" stored in sys.argv.. without it , have to manually slice that list , check for empty filename inputs and manually 
+    write error messages 
+   Helps to :
+            1.) specify what arguments the program needs and whether they're optional or necessary 
+            2.) if the entered filename is empty, it prints a clean error message than a python traceback 
+
+2.) parser.add_argument() - helps to define a positional argument , since we want the expected behaviour - python main.py test_input.py (say), 
+    for that , the filename is positional since it follows main.py 
+    Terms : 
+            1.) Positional Argument - argument identified by its position in command 
+            2.) Argument Name - the name under which the parsed value becomes accessible 
+            3.) Required Argument- the user must provide it 
+
+  ex - parser.add_argument("input_file", help="Path to the input CSV file")
+
+   the registered required positional arguement is stored under "input_file" now ,
+                                                                        # accessed using args.input_file being the variable that stores it so , 
+                                                                        # args.input_file = "test_input.csv" - a string ( say user enters test_input.csv as the input file)
+    Note - argparse handles the missing-argument case automatically if we define the filename as a required positional argument.
+           We don't need to manually check whether the user supplied one.
+   
+
+
+3.) parser.parse_args() - is the method that executes the parsing process , it reads the command-line inputs, validates them against the rules set up with .add_argument()
+    , and returns an object containing the user's values.
+
+
+the sample code using argparse for the required functionality :- ( pathlib not yet introduced)
+
+import argparse
+
+
+def parse_args(argv=None):
+    # 1. Create the parser
+    parser = argparse.ArgumentParser(
+        description="Validate and clean a CSV file."
+    )
+
+    # 2. Define the input filename argument
+    parser.add_argument(
+        "input_file",
+        help="Path to the input CSV file"
+    )
+
+    # 3. Parse the arguments and return the Namespace object
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+
+    # Replace hardcoded "input.csv" with args.input_file
+    with open(args.input_file, "r", encoding="utf-8-sig", newline="") as infile:
+        # ... the rest of your existing code stays the exact same ...
+        pass
+
+
+if __name__ == "__main__":
+    main()
+
+
+
+Now , that we've extracted the filename, we need to check if its extension is ".csv" only or not , if not then reject the file else accept it 
+
+so using pathlib from Path, 
+
+1.) we need to convert the args.input_file into a Path object 
+2.) .suffix is used to extract the file extension including the dot (.) - ex- from input.csv , it extracts , .csv , from data(no extension file) , extracts ""
+so, 
+
+import argparse
+from pathlib import Path  # 1. Import Path
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Validate and clean a CSV file."
+    )
+    parser.add_argument(
+        "input_file",
+        help="Path to the input CSV file"
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    
+    # 2. Wrap the string from argparse in Path()
+    input_path = Path(args.input_file)
+
+    # 3. Check the file extension using .suffix
+    if input_path.suffix.lower() != ".csv":           ---- makes sure that even data.CSV is accepted , but only .CSV or .csv , nothing else 
+
+        print(f"Error: Expected a .csv file, got '{input_path.suffix or 'no extension'}'.")
+        return
+
+    # 4. Pass input_path directly to open() (Python's open() natively supports Path objects)
+    with open(input_path, "r", encoding="utf-8-sig", newline="") as infile:
+        # ... your existing CSV reading and cleaning code ...
+        pass
+
+
+if __name__ == "__main__":
+    main()
+ 
+ Alternative Shortcut :
+    
+    we can add type=Path in ---   parser.add_argument(
+                                                      "input_file",type=Path,
+                                                      help="Path to the input CSV file"
+                                                      )
+    so that argparse automatically converts it into a Path object 
+
+    , just change the line at 276 to input_path = args.input_file 
+
+   THIS IS THE COMPLETE CLI FEATURE for passing a filename from terminal , main.py validates the .csv extension before running the core logic
+
+
+4 test cases : 
+
+1. Valid file: python main.py input.csv ------(runs your cleaner and generates the outputs)
+
+2. Help menu: python main.py --help -------(prints your description and usage guide)
+
+3. Wrong extension: python main.py notes.txt ------(prints your .csv extension error and exits cleanly)
+
+4. Missing argument: python main.py -----(prints argparse's usage error)
+
+5. python main.py input.CSV  ----- VALID
+
+6. python main.py input.CSV  ----- VALID 
+
+7. python main.py input      ----- Extension error 
+
+8. python main.py hello.csv , where hello.csv is actually a FOLDER INSIDE csv validator project folder, not a csv file  ------ its a folder ERROR 
+
+9. python main.py cleaned.csv, when input file is cleaned.csv output file itself ------ Input file can't be same as output file ERROR 

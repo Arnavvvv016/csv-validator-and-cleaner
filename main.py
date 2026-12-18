@@ -1,6 +1,9 @@
 import csv 
 import re 
 import sys
+from pathlib import Path
+import argparse
+
 
 
 def validate_records(row : list , record_no : int , mapping : dict) -> tuple[dict , list ]:
@@ -142,11 +145,74 @@ def validate_headers(header): # ----- # Following Guard Clause Pattern --- much 
         mapping = {name:index for index , name in enumerate(header)}
         return mapping , None 
 
+def parse_args(argv=None): # TEST CASES TO CHECK THE Input filename by User CLI features are given in concepts.txt 
+                           # When argv =None , argparse reads command-line arguments IN TERMINAL from sys.argv
+                           #When argv is a list , aragparse parse the arguments supplied in that list 
 
-def main():
+                           # SO NOW the applications supports 2 EXECUTION MODES:
+                            
+                           #                     1.) ACTUAL Terminal Execution   ---- Read automatically from sys.argv
+                           #                     2.)Programmatic execution(tests) ----- pass an explicit list to main(argv)
+
+
+
+    parser=argparse.ArgumentParser(description = "Validate and clean a CSV file")  #create the parser object 
+
+    parser.add_argument("input_file",type=Path,help="Path to the input CSV file") # the registered required positional arguement is stored under "input_file" now ,
+                                                                        # accessed using args.input_file being the variable that stores it so , 
+                                                                        # args.input_file = "test_input.csv" - ( say user enters test_input.csv as the input file) , 
+                                                                        # ,saved as a string when type=Path in is not written and other method is chosen ,
+                                                                        # , currently saved as a Path object
+
+                                                                        # help attribute documents what a person needs to type there...user accesses using python main.py --help
+
+    return parser.parse_args(argv)  #parse the arguments and returns the Namespace object i.e bundles all final values into a container object ( usually saved as args)
+
+# when we pass parse_args(["inventory.csv"]) - args.input_file contains inventory.csv as a pathlib object since we included type=Path
+# when parse_args([]) passed , i.e an empty list , then argparse returns a "USAGE ERROR" to terminal , stops the program with SystemExit(2) as input_file is 
+# a "Required Position Argument "   
+# we can only pass a LIST or a TUPLE or a None ( if nothing is specified , this is used as a Default value , which makes it read the real terminal arguments 
+# from sys.argv[1:])  , passing a String is not allowed since 
+# string will be treated as a sequence of letters and so a List of individual Letters will be assumed --- logical ERROR 
+#sys.argv is a List that stores every word typed in the terminal when we run a script and the first element in the list is the script file's name i.e main.py
+# that's why to skip the name , we do sys.argv[1:] to only focus on arguments 
+
+def main(argv=None): # argv=None is the default mode -- connect this to parse_args() intro commments 
+
+    args=parse_args(argv)
+    input_path=args.input_file
+
+    if input_path.suffix.lower() !=".csv":   #this accepts ".csv", ".CSV",".CsV" etc but rejects any other ext. like ".txt",".json" etc
+                                             # However a text file named as input.csv can also pass this test , acceptable for this project
+        print(f"Error: Expected a .csv file, got '{input_path.suffix or 'no extension'}'.")
+        return
+
+
+    output_path = Path("cleaned.csv") #gets the complete path to cleaned.csv output file 
+
+    if input_path.resolve() == output_path.resolve():    # handles the case when input file = cleaned.csv , which is accepted by above condition, and produces desired results
+                                                         # However , it overwrites the original input file -- Data security issue, so user can't choose a filename same as
+                                                         # the output files .
+                                                         #if the path of both files , i.e the input file and output cleaned.csv file -Same so - Blocked  
+                                                         #if the path is not same , or if cleaned.csv is located in some other folder and not in csv validator project,
+                                                         # then its ALLOWED..since we're not modifying the project output file but some other file named as cleaned.csv
+        print("Error: Input file cannot be same as the output file (cleaned.csv)")
+        return
+
+    # when the input file is actually a directory , execution only reaches here if the supplied name has ".csv" in the last.. else it'll be blocked 
+    # by the above .csv if statement itself
+
+    if input_path.is_dir():    # for the Case when a directory ending with ".csv" is passed instead of an actual .csv file
+                               # On Windows, attempting to open a directory with open() raises PermissionError instead of IsADirectoryError , 
+                               # However , IsADirectoryError except block is added as an additional safeguard 
+                               # is_dir() is included in Path module
+         print(f"Error: '{input_path}' is a directory, not a file.")
+         return
+
+
     try:
 
-       with open("input.csv","r",encoding = "utf-8-sig",newline="") as infile :
+       with open(input_path,"r",encoding = "utf-8-sig",newline="") as infile :   # changed the hardcoded "input.csv" to whatever the user inputs as filename 
            reader=csv.reader(infile,strict=True) # strict = True done in order to raise the Malformed CSV input error 
            header =  next(reader,None)
     
@@ -164,13 +230,13 @@ def main():
              print("Input file contains no inventory records.")
 
 
-           with open("cleaned.csv","w",encoding="utf-8",newline="") as outfile:
+       with open("cleaned.csv","w",encoding="utf-8",newline="") as outfile:
                 writer=csv.DictWriter(outfile ,fieldnames=["product_id","name","quantity","price"],extrasaction="ignore")
 
                 writer.writeheader()
                 writer.writerows(accepted_records)
 
-           with open("validation_report.txt","w",encoding ="utf-8") as outfile: # dont have to include "newline="" ".. thats limited to CSV files only 
+       with open("validation_report.txt","w",encoding ="utf-8") as outfile: # dont have to include "newline="" ".. thats limited to CSV files only 
                outfile.write("VALIDATION REPORT\n")
                outfile.write("\n")
                outfile.write("------------------------")
@@ -200,12 +266,19 @@ def main():
                          outfile.write(f"- {reason}\n")
                          
                   outfile.write("\n")
-           print("Program ended successfully .. output files generated ")
+       print("Program ended successfully .. output files generated ")
 
     
     except FileNotFoundError : 
         print("Input file not found")
         return 
+    except PermissionError: #added for the case when the input file is unreadable , or open in say Excel , user lacks reads permission on the input csv or write permis to
+                            # create cleaned.csv in the current folder 
+        print(f"Error: Permission denied accessing '{input_path}' or writing output files. Make sure the file is not open in another program.")
+        return 
+    except IsADirectoryError:    #checks if the passed input entity is a folder .. so that the application terminates correctly 
+        print(f"Error: '{input_path}' is a directory, not a file.")
+        return
     except csv.Error as e:
         print(f"CSV parsing error : {e}")
         return 

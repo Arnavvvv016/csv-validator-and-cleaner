@@ -14,8 +14,9 @@
 
 
 import unittest
-
 from main import validate_records,process_records,validate_headers
+from pathlib import Path 
+from main import parse_args
 
 
 class TestValidateRecords(unittest.TestCase):
@@ -295,6 +296,59 @@ class TestValidateRecords(unittest.TestCase):
         self.assertEqual(accepted_records,[])
         self.assertEqual(rejected_records,[])
         
+class TestParseArgs(unittest.TestCase):
+
+    # to test -parse_args() function -  When input filename given , it correctly parses the filename to a Path object 
+    def test_parse_valid_filename(self):
+
+        #verify 2 things : 1.) parsed filename equals Path("input.csv")
+                          # 2.) parsed filename is an instance of Path 
+
+        argv=["input.csv"]  # Arrange - Given Input filename 
+
+        args=parse_args(argv)   # Act  input filename passed into target function
+        
+        # Asesrtions :- 
+
+        self.assertEqual(args.input_file , Path("input.csv"))
+        self.assertIsInstance(args.input_file ,Path)
+
+    # Missing required filename Test 
+    def test_missing_filename(self):
+
+        with self.assertRaises(SystemExit) as context: #tells unittest : 1.) execute the code inside this block 
+                                                                        #2.) expect a SystemExit exception
+                                                                        #3.)if that exception occurs , capture it in context 
+                                                                        #4.) if it deosn't occur, mark the test as FAILED 
+
+            parse_args([])  # pass and test empty list as an argument 
+        
+        self.assertEqual(context.exception.code,2) # check if the function parse_args() exits with code 2 which is the standard error exit code
+                                                   # used by argparse for invalid or missing arguments 
+
+
+
+
+
+
+
+
+
+        
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 if __name__ == "__main__":
