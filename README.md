@@ -40,10 +40,8 @@ Input reqeuirements:
 
 Generated Outputs:
 
-   File                                 Purpose              
+1. cleaned.csv  -  Purpose :  Contains accepted records
 
-cleaned.csv             --------     Contains accepted records
-
-validation_report.txt   --------     Contains validation counts and rejection reasons
+validation_report.txt - Purpose :  Contains validation counts and rejection reasons
 
 Note - these output files are generated in the Current Working Directory, not necessarily alongside input CSV.
