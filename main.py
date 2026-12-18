@@ -75,7 +75,7 @@ def validate_records(row : list , record_no : int , mapping : dict) -> tuple[dic
 
         if len(record_errors)==0:
             curr_qty=str(curr_qty) # converting back to String form to save the Normalised form 
-
+            prod_name=prod_name.strip()
             processed_record={"record_no":record_no,"product_id":prod_id,"name":prod_name,"quantity":curr_qty,"price":curr_price} #storing the dict with Corrected and Normalised field values 
 
         else:
