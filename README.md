@@ -24,24 +24,26 @@ python -m unittest discover -v
 - Ensure all tests pass before submitting changes.
 
 
-## Usage 
+## Usage
 
-Running the program: 
+### Running the program
 
-```bash 
+```bash
 python main.py inventory.csv
 ```
-Input reqeuirements:
 
-- Supply the CSV file.
-- The extension must be .csv(case-insensitive).
-- The file must contain the required inventory columns.
-- Columns can appear in any order,provided the headers are valid.
+### Input requirements
 
-Generated Outputs:
+- Supply a CSV file as a command-line argument.
+- The file extension must be `.csv` (case-insensitive).
+- The file must contain all required inventory columns.
+- Columns can appear in any order, provided the headers are valid.
 
-- cleaned.csv  -  Purpose :  Contains accepted records
+### Generated outputs
 
-- validation_report.txt - Purpose :  Contains validation counts and rejection reasons
+The program generates the following files:
 
-Note - these output files are generated in the Current Working Directory, not necessarily alongside input CSV.
+- **`cleaned.csv`** — Contains accepted records.
+- **`validation_report.txt`** — Contains validation counts and rejection reasons.
+
+**Note:** Both output files are generated in the current working directory, not necessarily alongside the input CSV. They are overwritten when the program completes successfully.
